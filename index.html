@@ -1,0 +1,664 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>git 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WORD QUEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#070718;--tx:#f1f0ff;--mut:#a6a8d0;--glass:rgba(255,255,255,.07);--bd:rgba(170,150,255,.28);--p:#a855f7;--c:#22d3ee;--ok:#16a34a;--pr:#d99a06;--ab:#2c3052;--tile:rgba(255,255,255,.05);--kb:rgba(255,255,255,.11);--card:#14123a;--b1:#7c3aed;--b2:#06b6d4;--b3:#ec4899;--t:min(13vw,6.2vh,56px)}
+:root[data-theme=light]{--bg:#f4f1ff;--tx:#1b1940;--mut:#5b5d88;--glass:rgba(255,255,255,.72);--bd:rgba(110,90,200,.3);--ab:#8c91ae;--tile:rgba(255,255,255,.85);--kb:rgba(255,255,255,.95);--card:#fff;--ok:#1f9d55;--pr:#d49a0a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;overflow-x:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .5s,color .5s}
+.blob{position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.38;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.blob.a{background:var(--b1);top:-20vmax;left:-15vmax}.blob.b{background:var(--b2);bottom:-25vmax;right:-15vmax;animation-delay:-6s}.blob.c{background:var(--b3);top:30vh;left:40vw;width:30vmax;height:30vmax;opacity:.2;animation-delay:-11s}
+[data-theme=light] .blob{opacity:.28}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#app{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:10px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:11px}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(1.4rem,6vw,2rem);letter-spacing:.2em;font-weight:900;background:linear-gradient(90deg,var(--p),var(--c),var(--b3),var(--p));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+.tools{display:flex;gap:6px}
+button{font:inherit;color:var(--tx);cursor:pointer}
+.ib,.btn{border:1px solid var(--bd);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s,box-shadow .25s}
+.ib{width:40px;height:40px;border-radius:12px;font-size:1.05rem}
+.ib:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(168,85,247,.35)}
+.btn{padding:11px 18px;border-radius:13px;font-weight:700}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--c));color:#fff;border:0}
+.btn.dng{border-color:rgba(255,90,110,.6)}
+.ib:active,.btn:active,.key:active{transform:scale(.92)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.dash{width:100%;display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr;gap:6px;padding:10px;border-radius:18px;background:var(--glass);border:1px solid var(--bd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.st{text-align:center;min-width:0}.st small{display:block;font-size:.64rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.st b{font-size:1.02rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#time{font-size:1.4rem;font-variant-numeric:tabular-nums;color:var(--c);text-shadow:0 0 14px var(--c)}
+.pop{animation:pop .35s}
+#prog{width:100%;display:flex;gap:6px}#prog i{flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--p),var(--c));transition:all .4s}
+#prog i.used{opacity:.15;transform:scaleY(.5)}
+#board{display:grid;gap:6px;perspective:900px}
+.row{display:grid;grid-template-columns:repeat(5,var(--t));grid-auto-rows:var(--t);gap:6px;animation:rise .5s both}
+.row.bad{animation:shk .45s}
+.tile{border:2px solid var(--bd);border-radius:11px;background:var(--tile);display:grid;place-items:center;font-size:calc(var(--t)*.55);font-weight:800;text-transform:uppercase;transition:border-color .2s,box-shadow .2s}
+.tile.f{border-color:var(--p);box-shadow:0 0 14px rgba(168,85,247,.55);animation:pop .15s}
+.tile.flip{animation:flip .6s both}
+.tile.bounce{animation:bnc .8s both}
+.tile[data-s]{color:#fff;border-color:transparent}
+.tile[data-s=correct]{background:var(--ok);box-shadow:0 0 18px var(--ok)}.tile[data-s=present]{background:var(--pr);box-shadow:0 0 12px var(--pr)}.tile[data-s=absent]{background:var(--ab)}
+#kb{width:100%;display:flex;flex-direction:column;gap:6px}.kr{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;height:48px;border-radius:10px;border:1px solid var(--bd);background:var(--kb);color:var(--tx);font:700 .95rem "Trebuchet MS",system-ui,sans-serif;text-transform:uppercase;cursor:pointer;transition:transform .1s,background .4s}
+.key.w{flex:1.6;max-width:72px;font-size:.72rem}
+.key[data-s=correct]{background:var(--ok);color:#fff}.key[data-s=present]{background:var(--pr);color:#fff}.key[data-s=absent]{background:var(--ab);color:#fff;opacity:.7}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:rgba(4,4,18,.6);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow:auto;animation:fade .3s}
+.card{width:min(440px,100%);max-height:94vh;overflow:auto;padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--bd);box-shadow:0 24px 70px rgba(0,0,0,.45);text-align:center;animation:cin .5s cubic-bezier(.2,1.2,.3,1)}
+.card h2{font-size:1.8rem;letter-spacing:.1em;margin-bottom:8px}.card h2.win{color:var(--c);text-shadow:0 0 20px var(--c)}.card h2.lose{color:#ff4d6d;text-shadow:0 0 20px #ff4d6d}
+.card p{color:var(--mut);margin:7px 0;line-height:1.45;font-size:.93rem}
+.logo{font-size:2.2rem;font-weight:900;letter-spacing:.2em;background:linear-gradient(90deg,var(--p),var(--c),var(--b3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.word{font-size:2rem;font-weight:900;letter-spacing:.25em;margin:8px 0;text-transform:uppercase}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.ex{display:flex;gap:6px;justify-content:center;margin:6px 0}.ex .tile{width:38px;height:38px;font-size:1.2rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.grid4 b{display:block;font-size:1.3rem;color:var(--c)}.grid4 small{color:var(--mut);font-size:.68rem}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}.bar span{flex:1;text-align:left}
+.bar i{display:block;height:20px;min-width:24px;border-radius:5px;background:linear-gradient(90deg,var(--p),var(--c));color:#fff;font-style:normal;text-align:right;padding-right:6px;line-height:20px;width:0;transition:width 1s}
+.sw{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--bd);font-size:.9rem;text-align:left}
+.sw input{width:44px;height:24px;accent-color:var(--p)}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);z-index:70;padding:11px 18px;border-radius:12px;background:var(--tx);color:var(--bg);font-weight:700;transition:transform .35s;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:55;opacity:0;box-shadow:inset 0 0 160px 40px rgba(255,30,60,.55);transition:opacity .6s}#vig.on{opacity:1}
+#hints{width:100%;display:flex;flex-direction:column;gap:6px}
+.hh{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}.hh small{color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
+.hp{padding:10px 14px;border-radius:12px;border:1px dashed var(--bd);color:var(--mut);font-size:.85rem;text-align:center}
+.hc{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:13px;background:var(--glass);border:1px solid var(--bd);border-left:3px solid var(--p);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:.88rem;line-height:1.35;animation:hin .6s cubic-bezier(.2,1.2,.3,1) both}
+.hc b{flex:none;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--c));color:#fff;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase}
+@keyframes hin{from{opacity:0;transform:translateX(-26px) scale(.95);filter:blur(5px)}}
+#prog{display:none!important}
+.hh{display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:6px}
+.chip{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--glass);font-size:.78rem;font-weight:800;transition:transform .15s}
+.chip:disabled{opacity:.3;cursor:default}.chip.on{border-color:var(--p)}
+.chip.sel{background:linear-gradient(135deg,var(--p),var(--c));color:#fff;border:0;transform:scale(1.12)}
+.hbox{min-height:60px;display:flex}.hbox .hc,.hbox .hp{flex:1;display:flex;align-items:center;justify-content:center}.hbox .hc{justify-content:flex-start}
+/* ===== FUTURISTIC THEME ===== */
+:root{--fd:"Orbitron","Segoe UI",system-ui,sans-serif;--bg:#02030d;--tx:#e8f6ff;--mut:#8fa6c8;--glass:rgba(10,20,50,.55);--bd:rgba(0,240,255,.3);--p:#9b5cff;--c:#00f0ff;--ok:#00d98a;--pr:#ffb020;--ab:#171c3a;--tile:rgba(0,240,255,.04);--kb:rgba(0,240,255,.08);--card:#060a22;--b1:#5b2bff;--b2:#00c8ff;--b3:#ff2bd6;--grid:rgba(0,240,255,.07);--beam:rgba(0,240,255,.09)}
+:root[data-theme=light]{--bg:#e9f3ff;--tx:#0a1a3a;--mut:#46618a;--glass:rgba(255,255,255,.7);--bd:rgba(0,120,200,.35);--p:#6d3cff;--c:#0090c8;--ok:#00a86b;--pr:#e69500;--ab:#9db0cc;--tile:rgba(255,255,255,.75);--kb:rgba(255,255,255,.92);--card:#f8fbff;--b1:#9db8ff;--b2:#7ee8ff;--b3:#e0b8ff;--grid:rgba(0,110,200,.1);--beam:rgba(0,140,210,.08)}
+body{font-family:"Rajdhani","Trebuchet MS",system-ui,sans-serif;font-weight:600;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--b1) 35%,var(--bg)),var(--bg) 60%) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 35%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 35%,#000 25%,transparent 80%);animation:gridmove 10s linear infinite}
+body::after{content:"";position:fixed;inset:0;z-index:58;pointer-events:none;background:linear-gradient(180deg,transparent,var(--beam),transparent) 0 -200px/100% 200px no-repeat,repeating-linear-gradient(0deg,rgba(120,200,255,.03) 0 1px,transparent 1px 3px);animation:beam 8s linear infinite}
+@keyframes gridmove{to{background-position:0 44px,0 0}}
+@keyframes beam{from{background-position:0 -200px,0 0}to{background-position:0 110vh,0 0}}
+@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}98%{opacity:.75}}
+h1{font-family:var(--fd);font-weight:900;letter-spacing:.3em;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 70%,transparent));animation:sheen 6s linear infinite,flick 7s infinite}
+.logo,.card h2,.word,.st b,.grid4 b,.btn,.hh,.hc b{font-family:var(--fd)}
+.card h2{font-size:1.45rem;letter-spacing:.16em}.word{font-size:1.7rem}.grid4 b{font-size:1.1rem}.st b{font-size:.9rem}
+#time{font-size:1.25rem;text-shadow:0 0 14px var(--c)}
+.st small{font-size:.7rem;letter-spacing:.14em;font-weight:700}
+.ib,.btn{border-radius:8px}
+.ib:hover,.btn:hover{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.btn{text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;font-weight:700}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--c));box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.dash,.card,.hc,.hp,.sw{border-radius:10px;background-repeat:no-repeat;background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));background-size:16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+.card{box-shadow:0 0 40px color-mix(in srgb,var(--c) 25%,transparent),0 24px 70px rgba(0,0,0,.45)}
+.card p{font-size:1.02rem}.hc{font-size:1rem;border-left:1px solid var(--bd)}
+.tile{border-radius:6px;font-family:var(--fd);font-weight:700;font-size:calc(var(--t)*.48);box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 10%,transparent)}
+.tile.f{border-color:var(--c);box-shadow:0 0 16px var(--c),inset 0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}
+.tile[data-s=correct]{background:linear-gradient(145deg,var(--ok),color-mix(in srgb,var(--ok) 65%,#000));box-shadow:0 0 22px var(--ok),inset 0 0 12px rgba(255,255,255,.3)}
+.tile[data-s=present]{background:linear-gradient(145deg,var(--pr),color-mix(in srgb,var(--pr) 65%,#000));box-shadow:0 0 18px var(--pr),inset 0 0 12px rgba(255,255,255,.25)}
+.tile[data-s=absent]{background:var(--ab);box-shadow:none}
+.ex .tile{font-size:1rem}
+.key{border-radius:7px;font-family:var(--fd);font-size:.8rem;font-weight:700}.key.w{font-size:.6rem}
+.key:hover{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.chip{font-family:var(--fd);border-radius:6px}
+#toast{background:var(--card);color:var(--tx);border:1px solid var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;font-family:var(--fd);font-size:.8rem;letter-spacing:.06em}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
+.hbox .hp{justify-content:space-between;gap:10px;text-align:left;font-size:.9rem}.hbtn{flex:none;padding:8px 12px}.hbtn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}.hbtn:not(:disabled){animation:hpulse 1.4s ease-in-out infinite}
+@keyframes hpulse{50%{box-shadow:0 0 28px var(--c);transform:scale(1.06)}}
+.hid{display:none!important}.shake{animation:shk .6s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes bnc{0%,20%{transform:translateY(0)}40%{transform:translateY(-22px)}60%{transform:translateY(5px)}80%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes cin{from{opacity:0;transform:scale(.7) translateY(30px);filter:blur(8px)}}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@keyframes sheen{to{background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div id="vig"></div><canvas id="cf"></canvas>
+<div id="app">
+  <header><h1>WORD QUEST</h1>
+    <div class="tools">
+      <button class="ib" data-a="stats" aria-label="Statistics">📊</button>
+      <button class="ib" data-a="help" aria-label="How to play">❓</button>
+      <button class="ib" data-a="settings" aria-label="Settings">⚙️</button>
+      <button class="ib" data-a="snd" id="snd" aria-label="Toggle sound">🔊</button>
+      <button class="ib" data-a="theme" id="thm" aria-label="Toggle theme">🌙</button>
+    </div></header>
+  <section class="dash" aria-live="polite">
+    <div class="st"><small>Time</small><b id="time">00:00</b></div>
+    <div class="st"><small>Attempts</small><b id="used">0</b></div>
+    <div class="st"><small>Streak</small><b id="streak">0 🔥</b></div>
+    <div class="st"><small>Status</small><b id="status">Ready</b></div>
+  </section>
+  <div id="prog" aria-hidden="true"></div>
+  <main id="board" aria-label="Game board"></main>
+  <section id="hints" aria-live="polite"></section>
+  <div id="kb"></div>
+  <button class="btn dng" data-a="giveup" id="gu">Give Up</button>
+</div>
+<div id="modal" class="ov hid" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+const ANSWERS=`about above actor adult after again agent agree ahead alarm album alert alien alive allow alone angel anger angry apple arena argue arise armor arrow asset avoid awake award badge baker basic beach begin below bench black blade blame blank blast blaze blend blind block blood bloom board boost brain brand brave bread break brick bride brief bring broad brown brush build bunch burst cabin candy carry catch cause chain chair chalk charm chase cheap check chess chest chief child chill choir civil claim class clean clear clerk click cliff climb clock close cloud coach coast color count court cover crack craft crane crash crazy cream crime cross crowd crown crush curve cycle daily dance death delay depth dirty doubt dozen draft drama dream dress drift drink drive eager early earth eight elite empty enemy enjoy enter equal error event every exact extra faith false fancy fault feast fence fever field fifth fight final flame flash fleet float flood floor flour focus force forge forty frame fresh front frost fruit giant glass globe glory grace grade grain grand grant grape grass great green greet grief group guard guess guest guide habit happy harsh heart heavy honey honor horse hotel house human humor ideal image index inner input issue ivory joint judge juice knife knock label large laser later laugh layer learn leave legal lemon level light limit local logic loose lover lower loyal lucky lunch magic major maker march match maybe mayor media mercy metal might minor model money month moral motor mount mouse mouth movie music nerve never night noble noise north novel nurse ocean offer often olive onion opera orbit order other outer owner paint panel paper party pasta patch pause peace pearl phase phone photo piano piece pilot pitch pizza place plain plane plant plate plaza point polar pound power press price pride prime print prize proof proud pulse punch pupil queen quick quiet quote radio raise range rapid ratio reach react ready realm rebel refer relax reply rider ridge right rigid rival river robot rocky rough round route royal rural salad scale scene scope score sense serve seven shade shake shape share sharp sheep sheet shelf shell shift shine shirt shock shoot short shout sight silly since skill sleep slice slide small smart smile smoke snake solid solve sound south space spare speak speed spell spend spice spine split spoke sport spray squad stack staff stage stair stake stand stare start state steam steel steep stick still stock stone store storm story strip study stuff style sugar suite sunny super swamp sweet swift swing sword table taste teach thank theme there thick thing think third those three throw thumb tiger tight timer tired title toast today tooth topic total touch tough towel tower track trade trail train treat trend trial tribe trick truck truly trust truth twice uncle under union unity until upper upset urban usual valid value video virus visit vital vivid voice waste watch water wheel where which while white whole whose woman world worry worth would wound write wrong youth zebra`.split(/\s+/);
+const EXTRA=`abbey abide acorn adapt admit agile amaze angle annex aroma attic audio audit basil basin beard beast berry bible bingo birth bison bonus brace braid brake brass bravo brook broom camel canal canoe cargo carol cedar chaos chant cheer chime chunk cider cigar comic coral couch cough crisp crumb curry dairy daisy decor delta demon diary diner ditch dodge donor eagle elbow elder ember equip essay ethic fable feral ferry fiber flair flock flute foggy forum gauge ghost gloom glove grill hedge hobby hover hurry icing igloo imply irony jelly jewel joker karma kayak koala lapse latch lilac lodge lofty macro mango maple marsh mason medal melon merit mimic moist motel nasty nylon oasis occur onset otter oxide panic pedal penny perch petal pixel plumb plush polka porch prank prism quake quart quilt radar rally ranch raven razor renew resin rhyme risky roast rogue ruler rusty saint scarf scent scout screw seize shark shiny shrug siren skate skull slang slope smash snack sneak solar sonic spark spear spoon squid stale stern stiff stool stray swarm swear sweep syrup tango tarot tempo tenth thief thorn tulip tumor tutor twist ultra unfit unite usher vague valve vault venue verse vigor vodka vowel wager wagon waltz weary weave whale wheat whisk widow width wield wrist yacht yield young zesty`.split(/\s+/);
+const HINTS={
+piano:["Black and white, yet far from monochrome in mood.","Hammers strike inside it, but nobody calls it a tool.","Grand versions need a lid propped open."],
+ocean:["Most of the planet answers to it.","Its deepest trench could swallow the tallest mountain whole.","Tides are its slow heartbeat."],
+tiger:["Its coat is its signature, and no two are alike.","It enjoys water, unlike most of its relatives.","The largest of the big cats."],
+clock:["It never sleeps, yet always has hands.","A face without expression, but everyone checks it.","Tick, then tock: its whole life is a loop."],
+bread:["Humans shared it long before writing existed.","Yeast does the quiet work while it rests.","Sliced is considered a high mark of invention."],
+ghost:["Believed in by many, convincingly photographed by none.","It haunts, but pays no rent.","A bedsheet is its cheapest costume."],
+plant:["It cooks its own meal from sunlight.","Rooted in place, yet it travels through seeds.","Also what a factory is called."],
+river:["It has a mouth but never eats.","Always running, never tired.","It has a bed yet never sleeps."],
+storm:["It builds in silence before announcing itself.","The calmest spot can be right at its heart.","Thunder is only its voice."],
+crown:["Heavy is said of the head beneath it.","A tooth can wear a humble version.","Jewels and a throne usually come with it."],
+mango:["Tropical tree, fiercely loyal fans.","A stone at the center, sweet flesh around it.","India calls it the king of fruits."],
+whale:["Its songs travel hundreds of miles underwater.","A mammal living a fish’s lifestyle.","The blue kind is the biggest animal ever."],
+zebra:["No two share a pattern, like fingerprints.","Predators struggle to pick one out of a herd.","Africa’s grazer in prison-style clothing."],
+pearl:["Born from irritation, prized for perfection.","Formed inside a shell, never mined.","A necklace classic, though not truly a stone."],
+magic:["Hands move faster than eyes to create it.","Performers never reveal how it is done.","Abracadabra is its anthem."],
+tower:["Stands tall, yet mostly exists to be looked from.","A rook on a chess board shares its shape.","Pisa’s is famously tilted."],
+snake:["Hears through its jaw, tastes the air.","Sheds its past regularly.","Glides along with not a single leg."],
+lemon:["A sour disguise on a sunny fruit.","When life hands you one, the proverb has advice.","Squeezed to make a famous summer drink."],
+glove:["Comes in pairs but each fits only one hand.","Thrown down as a challenge in old tales.","Boxers and surgeons both put it on."],
+bench:["Seats many, stands for none.","Park, courtroom and sidelines all share it.","Athletes not chosen wait on it."],
+flame:["It dies when starved of air.","A candle or an old love can have it.","Dances without legs, burns without bones."],
+cloud:["Floats, though it weighs as much as many elephants.","Stored data now lives in one, figuratively.","Rain’s temporary home."],
+honey:["Never spoils, even after thousands of years.","Made by insects from other creatures’ flowers.","A famous bear can’t resist it."],
+brick:["Fired in a kiln, stacked with mortar.","Little pigs learned to trust it.","Red is the most common colour."],
+sword:["The pen is said to be mightier than it.","A legendary one was pulled from a stone.","Edge, hilt and a scabbard define it."],
+camel:["Its hump stores fat, not water.","Walks on sand like it owns the place.","Nicknamed the ship of the desert."],
+eagle:["Its eyesight puts binoculars to shame.","It appears on many national seals.","The bald kind is a famous American."],
+spice:["Small amounts, big opinions.","Ancient traders crossed oceans for it.","Pepper and cumin belong to this family."],
+bride:["Walks down an aisle toward one destiny.","Something old, new, borrowed and blue is for her.","A bouquet toss follows her big day."],
+chess:["The humblest piece can become the strongest.","Played across sixty-four squares.","Ends with a king that cannot escape."],
+robot:["The word comes from a play about forced labour.","Built to obey, imagined to rebel.","Czech in origin, metal in habit."],
+shark:["Its skeleton is made of what your ears are.","It has existed longer than trees.","A fin above water gave a movie its fear."],
+maple:["Its sap is boiled for hours to improve breakfast.","A leaf of it sits on a national flag.","Autumn paints it red."],
+tulip:["Once so prized it crashed an economy.","Grows from a bulb and blooms in spring.","The Netherlands’ famous flower."],
+crane:["One lifts steel, another folds from paper.","Stands on one leg, or builds skylines.","A long-necked bird or a construction giant."],
+radar:["Listens for echoes of invisible waves.","Reads the same forwards and backwards.","Airports and weather forecasts depend on it."],
+quilt:["Layers stitched into warmth and memory.","Patches that tell a family’s story.","Grandmothers are famous for making them."],
+kayak:["Paddled with a double blade, sitting low.","Arctic hunters invented it.","A palindrome that floats."],
+igloo:["Warm because of cold’s own material.","Built from blocks without a single nail.","The Inuit snow dwelling."],
+spoon:["A cradle for liquid, a tool for stirring.","Cutlery’s gentlest member.","In a rhyme, the dish ran away with it."],
+orbit:["Everything in it is falling forever, and missing.","Planets follow one around a star.","An elliptical path."],
+globe:["The world, small enough to spin with one finger.","Flat maps distort what it keeps true.","Latitude lines wrap around it."],
+ivory:["Piano keys once borrowed from it.","Tusks made it tragically valuable.","A pale, creamy colour."]
+};
+const POOL=Object.keys(HINTS);
+function renderHints(){const n=G.clues.length,s=G.sel;
+  $('#hints').innerHTML=`<div class="hh"><span>🔮 Clues</span><div class="chips">${[0,1,2,3,4].map(i=>`<button type="button" class="chip ${i<n?'on':''} ${i===s?'sel':''}" data-c="${i}" ${i>=n?'disabled':''} aria-label="Clue ${i+1}">${i+1}</button>`).join('')}</div></div><div class="hbox">${n?`<div class="hc"><b>Clue ${s+1}</b><span>${G.clues[s]}</span></div>`:'<div class="hp">Make a valid guess to reveal your first clue.</div>'}</div>`}
+function foundCount(){const gl=new Set(G.guesses.slice(0,G.row).join(''));return [...new Set(G.target)].filter(c=>gl.has(c)).length}
+function hintState(){if(G.hintUsed)return'used';if(G.row<3)return'early';return foundCount()<2?'ready':'doing'}
+function updateHint(){
+  const st=hintState(),box=$('#hints');
+  const msg={early:'Unlocks after 3 attempts, only if you have found fewer than 2 of the secret letters.',doing:'No hint needed: you have already found 2 or more secret letters.',ready:'Stuck? You can reveal one hint. It works only once per game.'}[st];
+  box.innerHTML=`<div class="hh"><span>🔮 Hint</span><small style="color:var(--mut)">One per game</small></div><div class="hbox">${st==='used'?`<div class="hc"><b>Hint</b><span>${HINTS[G.target][1]}</span></div>`:`<div class="hp"><span>${msg}</span><button type="button" class="btn pri hbtn" data-a="hint" ${st==='ready'?'':'disabled'}>💡 Reveal</button></div>`}</div>`;
+  if(st==='ready'&&!G.hintToast){G.hintToast=true;toast('💡 A hint is now available')}}
+function useHint(){if(!G.started||G.over||hintState()!=='ready')return;G.hintUsed=true;SFX.win();updateHint()}
+function resetHints2(){G.hintUsed=false;G.hintToast=false;updateHint()}
+function addHint2(n){const t=G.target,vow=(t.match(/[aeiou]/g)||[]).length;
+  G.clues.push(n<=3?HINTS[t][n-1]:n===4?`It contains ${vow} vowel${vow>1?'s':''}.`:`Its first letter sits in the ${t[0]<'n'?'first':'second'} half of the alphabet.`);
+  G.sel=n-1;renderHints();SFX.ok()}
+const VALID=new Set([...ANSWERS,...EXTRA,...POOL]);
+function resetHints(){$('#hints').innerHTML='<div class="hh">🔮 Clues <small>(one revealed after each valid guess)</small></div><div class="hp">Make your first guess to reveal a clue.</div>'}
+function addHint(n){
+  const t=G.target,vow=(t.match(/[aeiou]/g)||[]).length;
+  const txt=n<=3?HINTS[t][n-1]:n===4?`It contains ${vow} vowel${vow>1?'s':''}.`:`Its first letter sits in the ${t[0]<'n'?'first':'second'} half of the alphabet.`;
+  const box=$('#hints'),p=box.querySelector('.hp');if(p)p.remove();
+  const d=document.createElement('div');d.className='hc';d.innerHTML=`<b>Clue ${n}</b><span>${txt}</span>`;box.appendChild(d);SFX.ok()}
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const RANK={absent:1,present:2,correct:3},EMO={correct:'🟩',present:'🟨',absent:'⬛'};
+const MSG=['','Legendary!','Genius!','Excellent!','Impressive!','Well Played!','Close Call!'];
+const ORD=['1st','2nd','3rd','4th','5th'];
+let soundOn=store.get('wq-sound',true),hard=store.get('wq-hard',false),actx;
+function tone(f,d=.1,type='sine',v=.07,delay=0){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const SFX={key:()=>tone(520,.05,'triangle'),ok:()=>tone(660,.12),bad:()=>{tone(130,.25,'sawtooth',.06);buzz(80)},rev:i=>tone(400+i*80,.12,'triangle'),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12)),lose:()=>[300,240,180,120].forEach((f,i)=>tone(f,.3,'sawtooth',.06,i*.15))};
+function syncUI(){$('#snd').textContent=soundOn?'🔊':'🔇';$('#thm').textContent=document.documentElement.dataset.theme==='dark'?'🌙':'☀️'}
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('wq-theme',t);syncUI()}
+setTheme(store.get('wq-theme',matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'));
+let toastT;function toast(m,ms=1800){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+
+let G,timerId;
+const defStats=()=>({p:0,w:0,l:0,s:0,m:0,best:null,tot:0,d:[0,0,0,0,0,0]});
+const getStats=()=>Object.assign(defStats(),store.get('wq-stats',{}));
+function fresh(){return{target:POOL[Math.random()*POOL.length|0],row:0,col:0,guesses:[],rows:[],keys:{},over:false,busy:false,started:false,t0:0,final:0,status:'Ready',recorded:false,outcome:''}}
+const elapsed=()=>G.over?G.final:(G.started?Date.now()-G.t0:0);
+const renderTime=()=>$('#time').textContent=fmt(elapsed());
+function buildBoard(){const b=$('#board');b.innerHTML='';for(let r=0;r<6;r++){const row=document.createElement('div');row.className='row';row.style.animationDelay=(RM?0:r*70)+'ms';for(let c=0;c<5;c++){const t=document.createElement('div');t.className='tile';row.appendChild(t)}b.appendChild(row)}}
+function buildKb(){const k=$('#kb');k.innerHTML='';['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'].forEach(r=>{const d=document.createElement('div');d.className='kr';[...r].forEach(ch=>{const b=document.createElement('button');b.className='key';b.type='button';
+if(ch=='⏎'){b.textContent='Enter';b.dataset.k='Enter';b.classList.add('w')}else if(ch=='⌫'){b.textContent='⌫';b.dataset.k='Backspace';b.classList.add('w');b.setAttribute('aria-label','Backspace')}else{b.textContent=ch;b.dataset.k=ch}d.appendChild(b)});k.appendChild(d)});$('#prog').innerHTML='<i></i>'.repeat(6)}
+function bump(el,v){if(el.textContent!=v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
+function renderDash(){renderTime();bump($('#used'),G.guesses.filter(Boolean).length+'/6');bump($('#streak'),getStats().s+' 🔥');$('#status').textContent=G.status;
+[...$('#prog').children].forEach((e,i)=>e.classList.toggle('used',i<G.row));$('#gu').classList.toggle('hid',!G.started||G.over)}
+const tile=(r,c)=>$('#board').children[r].children[c];
+
+function evaluate(g,t){const res=Array(5).fill('absent'),pool={};for(let i=0;i<5;i++){if(g[i]===t[i])res[i]='correct';else pool[t[i]]=(pool[t[i]]||0)+1}
+for(let i=0;i<5;i++){if(res[i]!=='correct'&&pool[g[i]]>0){res[i]='present';pool[g[i]]--}}return res}
+// Hard mode: reuse every green in place and every yellow somewhere
+function hardCheck(g){if(!hard||!G.rows.length)return null;const pr=G.guesses[G.row-1],pres=G.rows[G.row-1];
+for(let i=0;i<5;i++){if(pres[i]==='correct'&&g[i]!==pr[i])return ORD[i]+' letter must be '+pr[i].toUpperCase()}
+for(let i=0;i<5;i++){if(pres[i]==='present'&&!g.includes(pr[i]))return 'Guess must contain '+pr[i].toUpperCase()}return null}
+const canPlay=()=>G.started&&!G.over&&!G.busy&&$('#modal').classList.contains('hid');
+function typeLetter(ch){if(!canPlay()||G.col>=5)return;const t=tile(G.row,G.col);t.textContent=ch;t.classList.remove('f');void t.offsetWidth;t.classList.add('f');G.guesses[G.row]=(G.guesses[G.row]||'')+ch;G.col++;SFX.key()}
+function backspace(){if(!canPlay()||G.col<=0)return;G.col--;const t=tile(G.row,G.col);t.textContent='';t.classList.remove('f');G.guesses[G.row]=G.guesses[G.row].slice(0,-1);SFX.key()}
+function invalid(m){const r=$('#board').children[G.row];r.classList.remove('bad');void r.offsetWidth;r.classList.add('bad');toast(m);SFX.bad();setTimeout(()=>r.classList.remove('bad'),500)}
+function submit(){
+  if(!canPlay())return;const g=G.guesses[G.row]||'';
+  if(g.length<5)return invalid('Not enough letters');
+  if(G.guesses.slice(0,G.row).includes(g))return invalid('Already guessed');
+  if(!VALID.has(g))return invalid('Not in word list');
+  const h=hardCheck(g);if(h)return invalid(h);
+  G.busy=true;SFX.ok();const res=evaluate(g,G.target),r=G.row,step=RM?0:300;G.rows.push(res);
+  res.forEach((s,i)=>{setTimeout(()=>tile(r,i).classList.add('flip'),i*step);
+    setTimeout(()=>{tile(r,i).dataset.s=s;SFX.rev(i);const k=document.querySelector(`.key[data-k="${g[i]}"]`);if(!G.keys[g[i]]||RANK[s]>RANK[G.keys[g[i]]]){G.keys[g[i]]=s;k.dataset.s=s}},i*step+(RM?0:300))});
+  setTimeout(()=>{G.row++;G.col=0;G.busy=false;if(g===G.target)finish('win');else if(G.row>=6)finish('lose');else{renderDash();updateHint()}},4*step+(RM?0:650));
+}
+function record(won){if(G.recorded)return;G.recorded=true;const s=getStats();s.p++;
+if(won){s.w++;s.s++;s.m=Math.max(s.m,s.s);s.tot+=G.final;s.best=s.best===null?G.final:Math.min(s.best,G.final);s.d[G.row-1]++}else{s.l++;s.s=0}store.set('wq-stats',s)}
+function finish(kind){
+  if(G.over)return;G.final=Date.now()-G.t0;G.over=true;G.busy=false;G.outcome=kind;clearInterval(timerId);
+  G.status={win:'Victory',lose:'Out of Moves',giveup:'Given Up'}[kind];record(kind==='win');renderDash();
+  if(kind==='win'){SFX.win();buzz([40,40,80]);confetti();if(!RM)[...$('#board').children[G.row-1].children].forEach((t,i)=>{t.style.animationDelay=i*90+'ms';t.classList.remove('flip');t.classList.add('bounce')})}
+  else if(kind==='lose'){SFX.lose();if(!RM){const a=$('#app'),v=$('#vig');a.classList.add('shake');v.classList.add('on');setTimeout(()=>a.classList.remove('shake'),650);setTimeout(()=>v.classList.remove('on'),2500)}}
+  setTimeout(showResult,RM?0:kind==='win'?1300:600);
+}
+function openModal(h){const m=$('#modal');m.innerHTML=`<div class="card">${h}</div>`;m.classList.remove('hid');syncUI()}
+function closeModal(){const m=$('#modal');m.classList.add('hid');m.innerHTML=''}
+const ex=(w,s)=>`<div class="ex">${[...w].map((c,i)=>`<div class="tile" data-s="${s[i]||''}">${c}</div>`).join('')}</div>`;
+function showResult(){const n=G.row,k=G.outcome,s=getStats();
+  const head={win:'<h2 class="win">VICTORY!</h2>',lose:'<h2 class="lose">OUT OF MOVES</h2>',giveup:'<h2 class="lose">GIVEN UP</h2>'}[k];
+  const msg=k==='win'?MSG[n]:k==='lose'?'So close! The next word is yours.':'Every quest has a retreat. Ready again?';
+  openModal(`${head}<p>The word was</p><div class="word">${G.target}</div>
+  <div class="grid4"><div><b>${fmt(G.final)}</b><small>Time</small></div><div><b>${n}</b><small>Attempts</small></div><div><b>${s.s}🔥</b><small>Streak</small></div><div><b>${s.w}/${s.p}</b><small>Wins</small></div></div>
+  <p><b style="color:var(--tx);font-size:1.15rem">${msg}</b></p>
+  <div class="acts"><button class="btn pri" data-a="again">Play Again</button><button class="btn" data-a="share">Share</button><button class="btn" data-a="stats">Stats</button></div>`)}
+function showHelp(){openModal(`<h2>HOW TO PLAY</h2><p>Guess the hidden five-letter word in six attempts. Every guess must be a real word.</p>${ex('react',['correct'])}<p>Green: right letter, right spot.</p>${ex('plant',['','present'])}<p>Yellow: right letter, wrong spot.</p>${ex('ghost',['','','','','absent'])}<p>Grey: not in the word.</p><div class="acts"><button class="btn pri" data-a="close">Got it</button></div>`)}
+function showSettings(){openModal(`<h2>SETTINGS</h2><label class="sw">Hard mode<span style="color:var(--mut);font-size:.75rem;flex:1;padding:0 10px">Revealed hints must be reused</span><input type="checkbox" id="hm" ${hard?'checked':''} ${G.started&&G.row>0&&!G.over?'disabled':''}></label><p>${G.started&&G.row>0&&!G.over?'Hard mode can only change before your first guess.':''}</p><div class="acts"><button class="btn pri" data-a="close">Done</button></div>`);
+  $('#hm').onchange=e=>{hard=e.target.checked;store.set('wq-hard',hard);toast(hard?'Hard mode on':'Hard mode off')}}
+function showStats(){const s=getStats(),pct=s.p?Math.round(s.w/s.p*100):0,mx=Math.max(1,...s.d);
+  const cell=(v,l)=>`<div><b data-n="${v}">0</b><small>${l}</small></div>`;
+  openModal(`<h2>STATISTICS</h2><div class="grid4">${cell(s.p,'Played')}${cell(s.w,'Won')}${cell(s.l,'Lost')}${cell(pct,'Win %')}${cell(s.s,'Streak')}${cell(s.m,'Max')}<div><b>${s.best===null?'--':fmt(s.best)}</b><small>Fastest</small></div><div><b>${s.w?fmt(s.tot/s.w):'--'}</b><small>Average</small></div></div><p>Guess distribution</p>${s.d.map((v,i)=>`<div class="bar">${i+1}<span><i data-w="${Math.max(7,v/mx*100)}">${v}</i></span></div>`).join('')}<div class="acts"><button class="btn pri" data-a="close">Close</button></div>`);
+  document.querySelectorAll('[data-n]').forEach(e=>{const v=+e.dataset.n,t0=performance.now();(function f(t){const p=RM?1:Math.min(1,(t-t0)/800);e.textContent=Math.round(v*p);if(p<1)requestAnimationFrame(f)})(t0)});
+  setTimeout(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),50)}
+function share(){const k=G.outcome,lab={win:'Victory',lose:'Out of Moves',giveup:'Given Up'}[k];
+  const txt=`WORD QUEST\nResult: ${lab}\nAttempts: ${k==='win'?G.row:'X'}/6${hard?'*':''}\nTime: ${fmt(G.final)}\n\n`+G.rows.map(r=>r.map(s=>EMO[s]).join('')).join('\n');
+  const ok=()=>toast('Result copied to clipboard'),fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Copy failed')}a.remove()};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(ok,fb):fb()}
+function showStart(){openModal(`<div class="logo">WORD QUEST</div><p>Crack the hidden five-letter word in six moves before the clock runs away with you.</p>${ex('quest',['correct','present','absent','absent','absent'])}<p>Green is in place. Yellow is in the word, wrong spot. Grey is not in the word.</p><p>The timer starts when you press Start.</p><div class="acts"><button class="btn pri" data-a="start">Start Game</button><button class="btn" data-a="help">How to Play</button><button class="btn" data-a="settings">Settings</button></div>`)}
+function newGame(){G=fresh();clearInterval(timerId);resetHints2();buildBoard();buildKb();$('#vig').classList.remove('on');renderDash()}
+function startGame(){closeModal();G.started=true;G.t0=Date.now();G.status='In Progress';timerId=setInterval(renderTime,250);renderDash()}
+const playAgain=()=>{closeModal();newGame();startGame()};
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');if(ch){if(!ch.disabled){G.sel=+ch.dataset.c;renderHints()}return}
+  const kb=e.target.closest('.key');if(kb){kb.blur();const k=kb.dataset.k;k==='Enter'?submit():k==='Backspace'?backspace():typeLetter(k);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='theme'){const nt=document.documentElement.dataset.theme==='dark'?'light':'dark';document.startViewTransition&&!RM?document.startViewTransition(()=>setTheme(nt)):setTheme(nt)}
+  else if(a==='snd'){soundOn=!soundOn;store.set('wq-sound',soundOn);syncUI();SFX.ok()}
+  else if(a==='hint')useHint();else if(a==='start')startGame();else if(a==='help')showHelp();else if(a==='stats')showStats();else if(a==='settings')showSettings();
+  else if(a==='giveup'){if(canPlay())openModal(`<h2>GIVE UP?</h2><p>The word will be revealed and this game counts as a loss.</p><div class="acts"><button class="btn dng" data-a="giveyes">Give Up</button><button class="btn pri" data-a="close">Keep Playing</button></div>`)}
+  else if(a==='giveyes'){closeModal();finish('giveup')}else if(a==='again')playAgain();else if(a==='share')share();
+  else if(a==='close'){closeModal();if(!G.started)showStart();else if(G.over)showResult()}
+});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const open=!$('#modal').classList.contains('hid');
+  if(e.key==='Escape'&&open&&G.started){closeModal();return}
+  if(e.key==='Enter'){if(open)return;e.preventDefault();submit()}else if(e.key==='Backspace')backspace();else if(/^[a-zA-Z]$/.test(e.key))typeLetter(e.key.toLowerCase())});
+document.addEventListener('visibilitychange',renderTime);
+function confetti(){if(RM)return;const cv=$('#cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#00f0ff','#9b5cff','#ff2bd6','#00d98a','#ffd23f'];
+  const ps=Array.from({length:170},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*17,vy:-Math.random()*15-3,w:Math.random()*8+4,h:Math.random()*5+3,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*5|0]}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++f<230)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height)})()}
+newGame();showStart();
+</script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WORD QUEST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#070718;--tx:#f1f0ff;--mut:#a6a8d0;--glass:rgba(255,255,255,.07);--bd:rgba(170,150,255,.28);--p:#a855f7;--c:#22d3ee;--ok:#16a34a;--pr:#d99a06;--ab:#2c3052;--tile:rgba(255,255,255,.05);--kb:rgba(255,255,255,.11);--card:#14123a;--b1:#7c3aed;--b2:#06b6d4;--b3:#ec4899;--t:min(13vw,6.2vh,56px)}
+:root[data-theme=light]{--bg:#f4f1ff;--tx:#1b1940;--mut:#5b5d88;--glass:rgba(255,255,255,.72);--bd:rgba(110,90,200,.3);--ab:#8c91ae;--tile:rgba(255,255,255,.85);--kb:rgba(255,255,255,.95);--card:#fff;--ok:#1f9d55;--pr:#d49a0a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--tx);background:var(--bg);min-height:100vh;overflow-x:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .5s,color .5s}
+.blob{position:fixed;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.38;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+.blob.a{background:var(--b1);top:-20vmax;left:-15vmax}.blob.b{background:var(--b2);bottom:-25vmax;right:-15vmax;animation-delay:-6s}.blob.c{background:var(--b3);top:30vh;left:40vw;width:30vmax;height:30vmax;opacity:.2;animation-delay:-11s}
+[data-theme=light] .blob{opacity:.28}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#app{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:10px 12px 20px;display:flex;flex-direction:column;align-items:center;gap:11px}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(1.4rem,6vw,2rem);letter-spacing:.2em;font-weight:900;background:linear-gradient(90deg,var(--p),var(--c),var(--b3),var(--p));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+.tools{display:flex;gap:6px}
+button{font:inherit;color:var(--tx);cursor:pointer}
+.ib,.btn{border:1px solid var(--bd);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s,box-shadow .25s}
+.ib{width:40px;height:40px;border-radius:12px;font-size:1.05rem}
+.ib:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(168,85,247,.35)}
+.btn{padding:11px 18px;border-radius:13px;font-weight:700}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--c));color:#fff;border:0}
+.btn.dng{border-color:rgba(255,90,110,.6)}
+.ib:active,.btn:active,.key:active{transform:scale(.92)}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.dash{width:100%;display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr;gap:6px;padding:10px;border-radius:18px;background:var(--glass);border:1px solid var(--bd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.st{text-align:center;min-width:0}.st small{display:block;font-size:.64rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.st b{font-size:1.02rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#time{font-size:1.4rem;font-variant-numeric:tabular-nums;color:var(--c);text-shadow:0 0 14px var(--c)}
+.pop{animation:pop .35s}
+#prog{width:100%;display:flex;gap:6px}#prog i{flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--p),var(--c));transition:all .4s}
+#prog i.used{opacity:.15;transform:scaleY(.5)}
+#board{display:grid;gap:6px;perspective:900px}
+.row{display:grid;grid-template-columns:repeat(5,var(--t));grid-auto-rows:var(--t);gap:6px;animation:rise .5s both}
+.row.bad{animation:shk .45s}
+.tile{border:2px solid var(--bd);border-radius:11px;background:var(--tile);display:grid;place-items:center;font-size:calc(var(--t)*.55);font-weight:800;text-transform:uppercase;transition:border-color .2s,box-shadow .2s}
+.tile.f{border-color:var(--p);box-shadow:0 0 14px rgba(168,85,247,.55);animation:pop .15s}
+.tile.flip{animation:flip .6s both}
+.tile.bounce{animation:bnc .8s both}
+.tile[data-s]{color:#fff;border-color:transparent}
+.tile[data-s=correct]{background:var(--ok);box-shadow:0 0 18px var(--ok)}.tile[data-s=present]{background:var(--pr);box-shadow:0 0 12px var(--pr)}.tile[data-s=absent]{background:var(--ab)}
+#kb{width:100%;display:flex;flex-direction:column;gap:6px}.kr{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;height:48px;border-radius:10px;border:1px solid var(--bd);background:var(--kb);color:var(--tx);font:700 .95rem "Trebuchet MS",system-ui,sans-serif;text-transform:uppercase;cursor:pointer;transition:transform .1s,background .4s}
+.key.w{flex:1.6;max-width:72px;font-size:.72rem}
+.key[data-s=correct]{background:var(--ok);color:#fff}.key[data-s=present]{background:var(--pr);color:#fff}.key[data-s=absent]{background:var(--ab);color:#fff;opacity:.7}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:rgba(4,4,18,.6);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow:auto;animation:fade .3s}
+.card{width:min(440px,100%);max-height:94vh;overflow:auto;padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--bd);box-shadow:0 24px 70px rgba(0,0,0,.45);text-align:center;animation:cin .5s cubic-bezier(.2,1.2,.3,1)}
+.card h2{font-size:1.8rem;letter-spacing:.1em;margin-bottom:8px}.card h2.win{color:var(--c);text-shadow:0 0 20px var(--c)}.card h2.lose{color:#ff4d6d;text-shadow:0 0 20px #ff4d6d}
+.card p{color:var(--mut);margin:7px 0;line-height:1.45;font-size:.93rem}
+.logo{font-size:2.2rem;font-weight:900;letter-spacing:.2em;background:linear-gradient(90deg,var(--p),var(--c),var(--b3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.word{font-size:2rem;font-weight:900;letter-spacing:.25em;margin:8px 0;text-transform:uppercase}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.ex{display:flex;gap:6px;justify-content:center;margin:6px 0}.ex .tile{width:38px;height:38px;font-size:1.2rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.grid4 b{display:block;font-size:1.3rem;color:var(--c)}.grid4 small{color:var(--mut);font-size:.68rem}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}.bar span{flex:1;text-align:left}
+.bar i{display:block;height:20px;min-width:24px;border-radius:5px;background:linear-gradient(90deg,var(--p),var(--c));color:#fff;font-style:normal;text-align:right;padding-right:6px;line-height:20px;width:0;transition:width 1s}
+.sw{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--bd);font-size:.9rem;text-align:left}
+.sw input{width:44px;height:24px;accent-color:var(--p)}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);z-index:70;padding:11px 18px;border-radius:12px;background:var(--tx);color:var(--bg);font-weight:700;transition:transform .35s;max-width:90vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:55;opacity:0;box-shadow:inset 0 0 160px 40px rgba(255,30,60,.55);transition:opacity .6s}#vig.on{opacity:1}
+#hints{width:100%;display:flex;flex-direction:column;gap:6px}
+.hh{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}.hh small{color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
+.hp{padding:10px 14px;border-radius:12px;border:1px dashed var(--bd);color:var(--mut);font-size:.85rem;text-align:center}
+.hc{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:13px;background:var(--glass);border:1px solid var(--bd);border-left:3px solid var(--p);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:.88rem;line-height:1.35;animation:hin .6s cubic-bezier(.2,1.2,.3,1) both}
+.hc b{flex:none;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,var(--p),var(--c));color:#fff;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase}
+@keyframes hin{from{opacity:0;transform:translateX(-26px) scale(.95);filter:blur(5px)}}
+#prog{display:none!important}
+.hh{display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:6px}
+.chip{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--glass);font-size:.78rem;font-weight:800;transition:transform .15s}
+.chip:disabled{opacity:.3;cursor:default}.chip.on{border-color:var(--p)}
+.chip.sel{background:linear-gradient(135deg,var(--p),var(--c));color:#fff;border:0;transform:scale(1.12)}
+.hbox{min-height:60px;display:flex}.hbox .hc,.hbox .hp{flex:1;display:flex;align-items:center;justify-content:center}.hbox .hc{justify-content:flex-start}
+/* ===== FUTURISTIC THEME ===== */
+:root{--fd:"Orbitron","Segoe UI",system-ui,sans-serif;--bg:#02030d;--tx:#e8f6ff;--mut:#8fa6c8;--glass:rgba(10,20,50,.55);--bd:rgba(0,240,255,.3);--p:#9b5cff;--c:#00f0ff;--ok:#00d98a;--pr:#ffb020;--ab:#171c3a;--tile:rgba(0,240,255,.04);--kb:rgba(0,240,255,.08);--card:#060a22;--b1:#5b2bff;--b2:#00c8ff;--b3:#ff2bd6;--grid:rgba(0,240,255,.07);--beam:rgba(0,240,255,.09)}
+:root[data-theme=light]{--bg:#e9f3ff;--tx:#0a1a3a;--mut:#46618a;--glass:rgba(255,255,255,.7);--bd:rgba(0,120,200,.35);--p:#6d3cff;--c:#0090c8;--ok:#00a86b;--pr:#e69500;--ab:#9db0cc;--tile:rgba(255,255,255,.75);--kb:rgba(255,255,255,.92);--card:#f8fbff;--b1:#9db8ff;--b2:#7ee8ff;--b3:#e0b8ff;--grid:rgba(0,110,200,.1);--beam:rgba(0,140,210,.08)}
+body{font-family:"Rajdhani","Trebuchet MS",system-ui,sans-serif;font-weight:600;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--b1) 35%,var(--bg)),var(--bg) 60%) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 35%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 35%,#000 25%,transparent 80%);animation:gridmove 10s linear infinite}
+body::after{content:"";position:fixed;inset:0;z-index:58;pointer-events:none;background:linear-gradient(180deg,transparent,var(--beam),transparent) 0 -200px/100% 200px no-repeat,repeating-linear-gradient(0deg,rgba(120,200,255,.03) 0 1px,transparent 1px 3px);animation:beam 8s linear infinite}
+@keyframes gridmove{to{background-position:0 44px,0 0}}
+@keyframes beam{from{background-position:0 -200px,0 0}to{background-position:0 110vh,0 0}}
+@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}98%{opacity:.75}}
+h1{font-family:var(--fd);font-weight:900;letter-spacing:.3em;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 70%,transparent));animation:sheen 6s linear infinite,flick 7s infinite}
+.logo,.card h2,.word,.st b,.grid4 b,.btn,.hh,.hc b{font-family:var(--fd)}
+.card h2{font-size:1.45rem;letter-spacing:.16em}.word{font-size:1.7rem}.grid4 b{font-size:1.1rem}.st b{font-size:.9rem}
+#time{font-size:1.25rem;text-shadow:0 0 14px var(--c)}
+.st small{font-size:.7rem;letter-spacing:.14em;font-weight:700}
+.ib,.btn{border-radius:8px}
+.ib:hover,.btn:hover{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.btn{text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;font-weight:700}
+.btn.pri{background:linear-gradient(135deg,var(--p),var(--c));box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.dash,.card,.hc,.hp,.sw{border-radius:10px;background-repeat:no-repeat;background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));background-size:16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+.card{box-shadow:0 0 40px color-mix(in srgb,var(--c) 25%,transparent),0 24px 70px rgba(0,0,0,.45)}
+.card p{font-size:1.02rem}.hc{font-size:1rem;border-left:1px solid var(--bd)}
+.tile{border-radius:6px;font-family:var(--fd);font-weight:700;font-size:calc(var(--t)*.48);box-shadow:inset 0 0 14px color-mix(in srgb,var(--c) 10%,transparent)}
+.tile.f{border-color:var(--c);box-shadow:0 0 16px var(--c),inset 0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}
+.tile[data-s=correct]{background:linear-gradient(145deg,var(--ok),color-mix(in srgb,var(--ok) 65%,#000));box-shadow:0 0 22px var(--ok),inset 0 0 12px rgba(255,255,255,.3)}
+.tile[data-s=present]{background:linear-gradient(145deg,var(--pr),color-mix(in srgb,var(--pr) 65%,#000));box-shadow:0 0 18px var(--pr),inset 0 0 12px rgba(255,255,255,.25)}
+.tile[data-s=absent]{background:var(--ab);box-shadow:none}
+.ex .tile{font-size:1rem}
+.key{border-radius:7px;font-family:var(--fd);font-size:.8rem;font-weight:700}.key.w{font-size:.6rem}
+.key:hover{border-color:var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+.chip{font-family:var(--fd);border-radius:6px}
+#toast{background:var(--card);color:var(--tx);border:1px solid var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;font-family:var(--fd);font-size:.8rem;letter-spacing:.06em}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s}
+.hbox .hp{justify-content:space-between;gap:10px;text-align:left;font-size:.9rem}.hbtn{flex:none;padding:8px 12px}.hbtn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}.hbtn:not(:disabled){animation:hpulse 1.4s ease-in-out infinite}
+@keyframes hpulse{50%{box-shadow:0 0 28px var(--c);transform:scale(1.06)}}
+.hl{flex:none;width:40px;height:40px;font-size:1.1rem;text-transform:uppercase}.key.hk{border-color:var(--pr);box-shadow:0 0 14px var(--pr);animation:pop .6s 2}
+:root{--fd:"Sora","Segoe UI",system-ui,sans-serif}
+body{font-family:"DM Sans","Segoe UI",system-ui,sans-serif;font-weight:500}
+h1{letter-spacing:.2em;font-weight:800}.btn{letter-spacing:.06em}.key{font-size:.78rem}
+.hid{display:none!important}.shake{animation:shk .6s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes bnc{0%,20%{transform:translateY(0)}40%{transform:translateY(-22px)}60%{transform:translateY(5px)}80%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes cin{from{opacity:0;transform:scale(.7) translateY(30px);filter:blur(8px)}}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+@keyframes sheen{to{background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div id="vig"></div><canvas id="cf"></canvas>
+<div id="app">
+  <header><h1>WORD QUEST</h1>
+    <div class="tools">
+      <button class="ib" data-a="stats" aria-label="Statistics">📊</button>
+      <button class="ib" data-a="help" aria-label="How to play">❓</button>
+      <button class="ib" data-a="settings" aria-label="Settings">⚙️</button>
+      <button class="ib" data-a="snd" id="snd" aria-label="Toggle sound">🔊</button>
+      <button class="ib" data-a="theme" id="thm" aria-label="Toggle theme">🌙</button>
+    </div></header>
+  <section class="dash" aria-live="polite">
+    <div class="st"><small>Time</small><b id="time">00:00</b></div>
+    <div class="st"><small>Attempts</small><b id="used">0</b></div>
+    <div class="st"><small>Streak</small><b id="streak">0 🔥</b></div>
+    <div class="st"><small>Status</small><b id="status">Ready</b></div>
+  </section>
+  <div id="prog" aria-hidden="true"></div>
+  <main id="board" aria-label="Game board"></main>
+  <section id="hints" aria-live="polite"></section>
+  <div id="kb"></div>
+  <button class="btn dng" data-a="giveup" id="gu">Give Up</button>
+</div>
+<div id="modal" class="ov hid" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+const ANSWERS=`about above actor adult after again agent agree ahead alarm album alert alien alive allow alone angel anger angry apple arena argue arise armor arrow asset avoid awake award badge baker basic beach begin below bench black blade blame blank blast blaze blend blind block blood bloom board boost brain brand brave bread break brick bride brief bring broad brown brush build bunch burst cabin candy carry catch cause chain chair chalk charm chase cheap check chess chest chief child chill choir civil claim class clean clear clerk click cliff climb clock close cloud coach coast color count court cover crack craft crane crash crazy cream crime cross crowd crown crush curve cycle daily dance death delay depth dirty doubt dozen draft drama dream dress drift drink drive eager early earth eight elite empty enemy enjoy enter equal error event every exact extra faith false fancy fault feast fence fever field fifth fight final flame flash fleet float flood floor flour focus force forge forty frame fresh front frost fruit giant glass globe glory grace grade grain grand grant grape grass great green greet grief group guard guess guest guide habit happy harsh heart heavy honey honor horse hotel house human humor ideal image index inner input issue ivory joint judge juice knife knock label large laser later laugh layer learn leave legal lemon level light limit local logic loose lover lower loyal lucky lunch magic major maker march match maybe mayor media mercy metal might minor model money month moral motor mount mouse mouth movie music nerve never night noble noise north novel nurse ocean offer often olive onion opera orbit order other outer owner paint panel paper party pasta patch pause peace pearl phase phone photo piano piece pilot pitch pizza place plain plane plant plate plaza point polar pound power press price pride prime print prize proof proud pulse punch pupil queen quick quiet quote radio raise range rapid ratio reach react ready realm rebel refer relax reply rider ridge right rigid rival river robot rocky rough round route royal rural salad scale scene scope score sense serve seven shade shake shape share sharp sheep sheet shelf shell shift shine shirt shock shoot short shout sight silly since skill sleep slice slide small smart smile smoke snake solid solve sound south space spare speak speed spell spend spice spine split spoke sport spray squad stack staff stage stair stake stand stare start state steam steel steep stick still stock stone store storm story strip study stuff style sugar suite sunny super swamp sweet swift swing sword table taste teach thank theme there thick thing think third those three throw thumb tiger tight timer tired title toast today tooth topic total touch tough towel tower track trade trail train treat trend trial tribe trick truck truly trust truth twice uncle under union unity until upper upset urban usual valid value video virus visit vital vivid voice waste watch water wheel where which while white whole whose woman world worry worth would wound write wrong youth zebra`.split(/\s+/);
+const EXTRA=`abbey abide acorn adapt admit agile amaze angle annex aroma attic audio audit basil basin beard beast berry bible bingo birth bison bonus brace braid brake brass bravo brook broom camel canal canoe cargo carol cedar chaos chant cheer chime chunk cider cigar comic coral couch cough crisp crumb curry dairy daisy decor delta demon diary diner ditch dodge donor eagle elbow elder ember equip essay ethic fable feral ferry fiber flair flock flute foggy forum gauge ghost gloom glove grill hedge hobby hover hurry icing igloo imply irony jelly jewel joker karma kayak koala lapse latch lilac lodge lofty macro mango maple marsh mason medal melon merit mimic moist motel nasty nylon oasis occur onset otter oxide panic pedal penny perch petal pixel plumb plush polka porch prank prism quake quart quilt radar rally ranch raven razor renew resin rhyme risky roast rogue ruler rusty saint scarf scent scout screw seize shark shiny shrug siren skate skull slang slope smash snack sneak solar sonic spark spear spoon squid stale stern stiff stool stray swarm swear sweep syrup tango tarot tempo tenth thief thorn tulip tumor tutor twist ultra unfit unite usher vague valve vault venue verse vigor vodka vowel wager wagon waltz weary weave whale wheat whisk widow width wield wrist yacht yield young zesty`.split(/\s+/);
+const HINTS={
+piano:["Black and white, yet far from monochrome in mood.","Hammers strike inside it, but nobody calls it a tool.","Grand versions need a lid propped open."],
+ocean:["Most of the planet answers to it.","Its deepest trench could swallow the tallest mountain whole.","Tides are its slow heartbeat."],
+tiger:["Its coat is its signature, and no two are alike.","It enjoys water, unlike most of its relatives.","The largest of the big cats."],
+clock:["It never sleeps, yet always has hands.","A face without expression, but everyone checks it.","Tick, then tock: its whole life is a loop."],
+bread:["Humans shared it long before writing existed.","Yeast does the quiet work while it rests.","Sliced is considered a high mark of invention."],
+ghost:["Believed in by many, convincingly photographed by none.","It haunts, but pays no rent.","A bedsheet is its cheapest costume."],
+plant:["It cooks its own meal from sunlight.","Rooted in place, yet it travels through seeds.","Also what a factory is called."],
+river:["It has a mouth but never eats.","Always running, never tired.","It has a bed yet never sleeps."],
+storm:["It builds in silence before announcing itself.","The calmest spot can be right at its heart.","Thunder is only its voice."],
+crown:["Heavy is said of the head beneath it.","A tooth can wear a humble version.","Jewels and a throne usually come with it."],
+mango:["Tropical tree, fiercely loyal fans.","A stone at the center, sweet flesh around it.","India calls it the king of fruits."],
+whale:["Its songs travel hundreds of miles underwater.","A mammal living a fish’s lifestyle.","The blue kind is the biggest animal ever."],
+zebra:["No two share a pattern, like fingerprints.","Predators struggle to pick one out of a herd.","Africa’s grazer in prison-style clothing."],
+pearl:["Born from irritation, prized for perfection.","Formed inside a shell, never mined.","A necklace classic, though not truly a stone."],
+magic:["Hands move faster than eyes to create it.","Performers never reveal how it is done.","Abracadabra is its anthem."],
+tower:["Stands tall, yet mostly exists to be looked from.","A rook on a chess board shares its shape.","Pisa’s is famously tilted."],
+snake:["Hears through its jaw, tastes the air.","Sheds its past regularly.","Glides along with not a single leg."],
+lemon:["A sour disguise on a sunny fruit.","When life hands you one, the proverb has advice.","Squeezed to make a famous summer drink."],
+glove:["Comes in pairs but each fits only one hand.","Thrown down as a challenge in old tales.","Boxers and surgeons both put it on."],
+bench:["Seats many, stands for none.","Park, courtroom and sidelines all share it.","Athletes not chosen wait on it."],
+flame:["It dies when starved of air.","A candle or an old love can have it.","Dances without legs, burns without bones."],
+cloud:["Floats, though it weighs as much as many elephants.","Stored data now lives in one, figuratively.","Rain’s temporary home."],
+honey:["Never spoils, even after thousands of years.","Made by insects from other creatures’ flowers.","A famous bear can’t resist it."],
+brick:["Fired in a kiln, stacked with mortar.","Little pigs learned to trust it.","Red is the most common colour."],
+sword:["The pen is said to be mightier than it.","A legendary one was pulled from a stone.","Edge, hilt and a scabbard define it."],
+camel:["Its hump stores fat, not water.","Walks on sand like it owns the place.","Nicknamed the ship of the desert."],
+eagle:["Its eyesight puts binoculars to shame.","It appears on many national seals.","The bald kind is a famous American."],
+spice:["Small amounts, big opinions.","Ancient traders crossed oceans for it.","Pepper and cumin belong to this family."],
+bride:["Walks down an aisle toward one destiny.","Something old, new, borrowed and blue is for her.","A bouquet toss follows her big day."],
+chess:["The humblest piece can become the strongest.","Played across sixty-four squares.","Ends with a king that cannot escape."],
+robot:["The word comes from a play about forced labour.","Built to obey, imagined to rebel.","Czech in origin, metal in habit."],
+shark:["Its skeleton is made of what your ears are.","It has existed longer than trees.","A fin above water gave a movie its fear."],
+maple:["Its sap is boiled for hours to improve breakfast.","A leaf of it sits on a national flag.","Autumn paints it red."],
+tulip:["Once so prized it crashed an economy.","Grows from a bulb and blooms in spring.","The Netherlands’ famous flower."],
+crane:["One lifts steel, another folds from paper.","Stands on one leg, or builds skylines.","A long-necked bird or a construction giant."],
+radar:["Listens for echoes of invisible waves.","Reads the same forwards and backwards.","Airports and weather forecasts depend on it."],
+quilt:["Layers stitched into warmth and memory.","Patches that tell a family’s story.","Grandmothers are famous for making them."],
+kayak:["Paddled with a double blade, sitting low.","Arctic hunters invented it.","A palindrome that floats."],
+igloo:["Warm because of cold’s own material.","Built from blocks without a single nail.","The Inuit snow dwelling."],
+spoon:["A cradle for liquid, a tool for stirring.","Cutlery’s gentlest member.","In a rhyme, the dish ran away with it."],
+orbit:["Everything in it is falling forever, and missing.","Planets follow one around a star.","An elliptical path."],
+globe:["The world, small enough to spin with one finger.","Flat maps distort what it keeps true.","Latitude lines wrap around it."],
+ivory:["Piano keys once borrowed from it.","Tusks made it tragically valuable.","A pale, creamy colour."]
+};
+const POOL=Object.keys(HINTS);
+function renderHints(){const n=G.clues.length,s=G.sel;
+  $('#hints').innerHTML=`<div class="hh"><span>🔮 Clues</span><div class="chips">${[0,1,2,3,4].map(i=>`<button type="button" class="chip ${i<n?'on':''} ${i===s?'sel':''}" data-c="${i}" ${i>=n?'disabled':''} aria-label="Clue ${i+1}">${i+1}</button>`).join('')}</div></div><div class="hbox">${n?`<div class="hc"><b>Clue ${s+1}</b><span>${G.clues[s]}</span></div>`:'<div class="hp">Make a valid guess to reveal your first clue.</div>'}</div>`}
+function foundCount(){const gl=new Set(G.guesses.slice(0,G.row).join(''));return [...new Set(G.target)].filter(c=>gl.has(c)).length}
+function hintState(){if(G.hintUsed)return'used';if(G.row<3)return'early';return foundCount()<2?'ready':'doing'}
+function updateHint(){
+  const st=hintState(),box=$('#hints');
+  const msg={early:'Unlocks after 3 attempts, only if you have found fewer than 2 of the secret letters.',doing:'No hint needed: you have already found 2 or more secret letters.',ready:'Stuck? Reveal one missing letter of the secret word. Works only once per game.'}[st];
+  box.innerHTML=`<div class="hh"><span>🔮 Hint</span><small style="color:var(--mut)">One per game</small></div><div class="hbox">${st==='used'?`<div class="hc"><b>Hint</b><div class="tile hl" data-s="present">${G.hintLetter}</div><span>This letter is in the secret word. Its position is up to you.</span></div>`:`<div class="hp"><span>${msg}</span><button type="button" class="btn pri hbtn" data-a="hint" ${st==='ready'?'':'disabled'}>💡 Reveal</button></div>`}</div>`;
+  if(st==='ready'&&!G.hintToast){G.hintToast=true;toast('💡 A hint is now available')}}
+function useHint(){if(!G.started||G.over||hintState()!=='ready')return;G.hintUsed=true;{const gl=new Set(G.guesses.slice(0,G.row).join('')),miss=[...new Set(G.target)].filter(c=>!gl.has(c));G.hintLetter=miss[Math.random()*miss.length|0];const k=document.querySelector(`.key[data-k="${G.hintLetter}"]`);if(k)k.classList.add('hk')}SFX.win();updateHint()}
+function resetHints2(){G.hintUsed=false;G.hintToast=false;updateHint()}
+function addHint2(n){const t=G.target,vow=(t.match(/[aeiou]/g)||[]).length;
+  G.clues.push(n<=3?HINTS[t][n-1]:n===4?`It contains ${vow} vowel${vow>1?'s':''}.`:`Its first letter sits in the ${t[0]<'n'?'first':'second'} half of the alphabet.`);
+  G.sel=n-1;renderHints();SFX.ok()}
+const EXTRA2=`acids adorn agony alloy altar amend anime apron arbor ashes aspen avert axiom bakes banjo barge baron basis baton beads beams beans bears beats berth bikes bloat blown blues blurt boats bolts bombs bones books boots bosom bossy bowls boxer brags brine broke brood brows brunt bulbs bulge bumps bunny cakes calms camps cards carts cases cares caves chats chefs chips choke chops chord clubs coats cobra cocoa codes coins comet cooks cords corps costs crabs crawl creek creep crude cruel cubes curls dealt debut decay decoy deeds diets disco disks dizzy docks dolls doors dorms doses drape drank drawn dried dries drops drums dryer duels dusty dwelt eaten eaves edges eerie elect elegy enact entry envoy erupt exams exits expel fails fairs falls famed fares farms fatty favor feeds feels fiery files fills films finds fines firms fists fixes flags flaws fleas flies flips flows flyer foams folds folks fonts foods fools foots forms forts fouls frogs fumes funds gains games gangs gases gates gears germs gifts girls glows goals goats gowns grabs grams grips grows gulps gyros hairs halls halts hands hangs harms hasty hates heads heals heaps hears heats helps herbs herds hikes hills hints hires holds holes homes hooks hopes hosts hours icons idols ideas jeans jokes jumps keeps kicks kills kinds kings kites knees knits knobs knots lakes lamps lands lanes leads leaps leash lends lifts links lions lists lives loads loans locks logos looks loops lords loses lungs mails marks masks mates meals means meats meets melts menus mends mines minds mints mists moans modes moods moons moves nails names necks needs nests nodes notes novas oaths odors omens opens ovens packs pages pains pairs parks parts paths pawns peaks pears peels peers perks pills pines pipes plans plots plugs plums poems poets polls ponds pools ports posts pours prays prods pulls pumps pylon races racks rafts rails rains rakes ramps rates rings riots rises roads robes rocks roles rolls roofs rooms roots ropes roses rules runes sails sales salts sands saves scans scars seals seats seeds sells sends sheds ships shoes shops shots shows shuts sides signs silks sinks sites sizes skies skins skips slabs slams slaps slots slows snaps snows soaks soaps socks sodas sofas songs sorts souls soups spans spies spins spots stabs stars stays steps stops suits swaps sways tails takes tales talks tanks tapes tasks teams tears teens tells tents terms tests texts tides tiles times tires toads tolls tones tools tours towns trams traps trays trees trips tubes tunes turns twins types units vases veils veins verbs views vines votes walks walls wands wants waves weeds weeks wells wings wires woods words works worms wraps yards years yells zones adept admin aloft amuse bayou beech bliss bloke brink brute canny carat cheat chide churn clash cleat clink cloak clone cluck coupe crave creed crypt cynic dally debit decaf dowry dregs droop elfin elope embed epoxy faint feign fiend flail flesh flick flirt flora flout fluff forte frill frisk froth frown gaudy geese ghoul giddy girth given glaze glint gloat gnash gripe guava hardy harpy heave hefty humid husky hyena inept inlet islet jaunt jerky jetty lager larch lasso lemur liken livid llama loath locus lousy lowly lumpy lurid madly mafia maize mauve mogul moldy mover muddy musky nerdy notch oaken octet ogres older opium ovary overt owing oxbow panda paste payee pecan penal piggy pivot plaid plait plank plead pleat polyp prick primp puffy purse quaff quill quota rajah ramen ranks rebut rehab rigor ripen roach rowdy rumba salsa satyr scone scour sepia serum setup shack shady shaky shard sheen shirk shoal shone shred shrew sidle slain sloop slosh slush smelt snort spent spoof squab stalk stave steed stein stilt stoop strum stump suede sulky swami swash swell tacky tamer taunt teddy thong tiara toddy toxin trawl treks trill troll trove trunk tryst tulle upper urged vicar vigil villa vista vixen vying waist waive wharf whelp whiny wispy wreak wrung yodel yokel zonal`.split(/\s+/).filter(w=>w.length===5);
+const EXTRA3=`abbot aback affix afire afoul agape aglow allay alibi aloof amity amply anode atoll atone augur aunty await azure baggy balmy banal barky bathe batty beady bevel bigot biome blimp blond boozy borax bough bowel brash brawn briny burly bushy butte cadre cairn caper cavil chafe chaff champ chewy chili clack clang clank clout comma conch condo copse corny coven cower crank crass crimp cubby curio curse dandy daunt decal deign dicey dimly ditto ditty dogma donut dowel downy dryly dunce eking elate elide emery ennui ensue erect evict extol fauna fella fetal fetid filmy finch flack flier floss flume flunk focal friar fussy fuzzy gaffe gamma gassy gawky gazer glyph godly goofy gourd guise gully gusty havoc heady helix homey horde hutch hydra hyper icily imbue impel inane ingot irate jiffy juror kappa lanky lapel laden ladle leach leafy leaky limbo lithe loopy lorry lucid magma mange manga manic manly mealy melee minus mucky myrrh niece ninja organ outdo ozone parka peach poise puree puppy rerun rhino salon sandy satin sauna scald scalp scamp scant scary scoff scoop scoot scowl sedan sever shorn shove siege sieve skiff sleek sleet slick smoky snare sniff sooty spade spasm speck spiel spiky spiny stark stash stint stork stuck sunny surge tacit taboo talon tangy taper tasty tease theft throb thyme tithe token tonic topaz torso trait tried trout truce trump tuner tunic undue usage visor voter wafer weird woven worse worst wrote yearn yeast`.split(/\s+/);
+const isPl=w=>w!=='chaos'&&(/^(menus|geese)$/.test(w)||(/s$/.test(w)&&!/(ss|us|is)$/.test(w)));
+const VALID=new Set([...ANSWERS,...EXTRA,...EXTRA2,...EXTRA3,...POOL].filter(w=>w.length===5&&!isPl(w)));
+const BAD=new Set('queer booty mommy idiot vomit mucus hymen sissy slave gross demon'.split(' '));
+const SECRETS=[...VALID].filter(w=>!BAD.has(w));
+function resetHints(){$('#hints').innerHTML='<div class="hh">🔮 Clues <small>(one revealed after each valid guess)</small></div><div class="hp">Make your first guess to reveal a clue.</div>'}
+function addHint(n){
+  const t=G.target,vow=(t.match(/[aeiou]/g)||[]).length;
+  const txt=n<=3?HINTS[t][n-1]:n===4?`It contains ${vow} vowel${vow>1?'s':''}.`:`Its first letter sits in the ${t[0]<'n'?'first':'second'} half of the alphabet.`;
+  const box=$('#hints'),p=box.querySelector('.hp');if(p)p.remove();
+  const d=document.createElement('div');d.className='hc';d.innerHTML=`<b>Clue ${n}</b><span>${txt}</span>`;box.appendChild(d);SFX.ok()}
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const RANK={absent:1,present:2,correct:3},EMO={correct:'🟩',present:'🟨',absent:'⬛'};
+const MSG=['','Legendary!','Genius!','Excellent!','Impressive!','Well Played!','Close Call!'];
+const ORD=['1st','2nd','3rd','4th','5th'];
+let soundOn=store.get('wq-sound',true),hard=store.get('wq-hard',false),actx;
+function tone(f,d=.1,type='sine',v=.07,delay=0){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const SFX={key:()=>tone(520,.05,'triangle'),ok:()=>tone(660,.12),bad:()=>{tone(130,.25,'sawtooth',.06);buzz(80)},rev:i=>tone(400+i*80,.12,'triangle'),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.12)),lose:()=>[300,240,180,120].forEach((f,i)=>tone(f,.3,'sawtooth',.06,i*.15))};
+function syncUI(){$('#snd').textContent=soundOn?'🔊':'🔇';$('#thm').textContent=document.documentElement.dataset.theme==='dark'?'🌙':'☀️'}
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('wq-theme2',t);syncUI()}
+setTheme(store.get('wq-theme2','light'));
+let toastT;function toast(m,ms=1800){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+
+let G,timerId;
+const defStats=()=>({p:0,w:0,l:0,s:0,m:0,best:null,tot:0,d:[0,0,0,0,0,0]});
+const getStats=()=>Object.assign(defStats(),store.get('wq-stats',{}));
+function fresh(){return{target:SECRETS[Math.random()*SECRETS.length|0],row:0,col:0,guesses:[],rows:[],keys:{},over:false,busy:false,started:false,t0:0,final:0,status:'Ready',recorded:false,outcome:''}}
+const elapsed=()=>G.over?G.final:(G.started?Date.now()-G.t0:0);
+const renderTime=()=>$('#time').textContent=fmt(elapsed());
+function buildBoard(){const b=$('#board');b.innerHTML='';for(let r=0;r<6;r++){const row=document.createElement('div');row.className='row';row.style.animationDelay=(RM?0:r*70)+'ms';for(let c=0;c<5;c++){const t=document.createElement('div');t.className='tile';row.appendChild(t)}b.appendChild(row)}}
+function buildKb(){const k=$('#kb');k.innerHTML='';['qwertyuiop','asdfghjkl','⏎zxcvbnm⌫'].forEach(r=>{const d=document.createElement('div');d.className='kr';[...r].forEach(ch=>{const b=document.createElement('button');b.className='key';b.type='button';
+if(ch=='⏎'){b.textContent='Enter';b.dataset.k='Enter';b.classList.add('w')}else if(ch=='⌫'){b.textContent='⌫';b.dataset.k='Backspace';b.classList.add('w');b.setAttribute('aria-label','Backspace')}else{b.textContent=ch;b.dataset.k=ch}d.appendChild(b)});k.appendChild(d)});$('#prog').innerHTML='<i></i>'.repeat(6)}
+function bump(el,v){if(el.textContent!=v){el.textContent=v;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}
+function renderDash(){renderTime();bump($('#used'),G.guesses.filter(Boolean).length+'/6');bump($('#streak'),getStats().s+' 🔥');$('#status').textContent=G.status;
+[...$('#prog').children].forEach((e,i)=>e.classList.toggle('used',i<G.row));$('#gu').classList.toggle('hid',!G.started||G.over)}
+const tile=(r,c)=>$('#board').children[r].children[c];
+
+function evaluate(g,t){const res=Array(5).fill('absent'),pool={};for(let i=0;i<5;i++){if(g[i]===t[i])res[i]='correct';else pool[t[i]]=(pool[t[i]]||0)+1}
+for(let i=0;i<5;i++){if(res[i]!=='correct'&&pool[g[i]]>0){res[i]='present';pool[g[i]]--}}return res}
+// Hard mode: reuse every green in place and every yellow somewhere
+function hardCheck(g){if(!hard||!G.rows.length)return null;const pr=G.guesses[G.row-1],pres=G.rows[G.row-1];
+for(let i=0;i<5;i++){if(pres[i]==='correct'&&g[i]!==pr[i])return ORD[i]+' letter must be '+pr[i].toUpperCase()}
+for(let i=0;i<5;i++){if(pres[i]==='present'&&!g.includes(pr[i]))return 'Guess must contain '+pr[i].toUpperCase()}return null}
+const canPlay=()=>G.started&&!G.over&&!G.busy&&$('#modal').classList.contains('hid');
+function typeLetter(ch){if(!canPlay()||G.col>=5)return;const t=tile(G.row,G.col);t.textContent=ch;t.classList.remove('f');void t.offsetWidth;t.classList.add('f');G.guesses[G.row]=(G.guesses[G.row]||'')+ch;G.col++;SFX.key()}
+function backspace(){if(!canPlay()||G.col<=0)return;G.col--;const t=tile(G.row,G.col);t.textContent='';t.classList.remove('f');G.guesses[G.row]=G.guesses[G.row].slice(0,-1);SFX.key()}
+function invalid(m){const r=$('#board').children[G.row];r.classList.remove('bad');void r.offsetWidth;r.classList.add('bad');toast(m);SFX.bad();setTimeout(()=>r.classList.remove('bad'),500)}
+function submit(){
+  if(!canPlay())return;const g=G.guesses[G.row]||'';
+  if(g.length<5)return invalid('Not enough letters');
+  if(G.guesses.slice(0,G.row).includes(g))return invalid('Already guessed');
+  if(!VALID.has(g))return invalid('Not in word list');
+  const h=hardCheck(g);if(h)return invalid(h);
+  G.busy=true;SFX.ok();const res=evaluate(g,G.target),r=G.row,step=RM?0:300;G.rows.push(res);
+  res.forEach((s,i)=>{setTimeout(()=>tile(r,i).classList.add('flip'),i*step);
+    setTimeout(()=>{tile(r,i).dataset.s=s;SFX.rev(i);const k=document.querySelector(`.key[data-k="${g[i]}"]`);if(!G.keys[g[i]]||RANK[s]>RANK[G.keys[g[i]]]){G.keys[g[i]]=s;k.dataset.s=s}},i*step+(RM?0:300))});
+  setTimeout(()=>{G.row++;G.col=0;G.busy=false;if(g===G.target)finish('win');else if(G.row>=6)finish('lose');else{renderDash();updateHint()}},4*step+(RM?0:650));
+}
+function record(won){if(G.recorded)return;G.recorded=true;const s=getStats();s.p++;
+if(won){s.w++;s.s++;s.m=Math.max(s.m,s.s);s.tot+=G.final;s.best=s.best===null?G.final:Math.min(s.best,G.final);s.d[G.row-1]++}else{s.l++;s.s=0}store.set('wq-stats',s)}
+function finish(kind){
+  if(G.over)return;G.final=Date.now()-G.t0;G.over=true;G.busy=false;G.outcome=kind;clearInterval(timerId);
+  G.status={win:'Victory',lose:'Out of Moves',giveup:'Given Up'}[kind];record(kind==='win');renderDash();
+  if(kind==='win'){SFX.win();buzz([40,40,80]);confetti();if(!RM)[...$('#board').children[G.row-1].children].forEach((t,i)=>{t.style.animationDelay=i*90+'ms';t.classList.remove('flip');t.classList.add('bounce')})}
+  else if(kind==='lose'){SFX.lose();if(!RM){const a=$('#app'),v=$('#vig');a.classList.add('shake');v.classList.add('on');setTimeout(()=>a.classList.remove('shake'),650);setTimeout(()=>v.classList.remove('on'),2500)}}
+  setTimeout(showResult,RM?0:kind==='win'?1300:600);
+}
+function openModal(h){const m=$('#modal');m.innerHTML=`<div class="card">${h}</div>`;m.classList.remove('hid');syncUI()}
+function closeModal(){const m=$('#modal');m.classList.add('hid');m.innerHTML=''}
+const ex=(w,s)=>`<div class="ex">${[...w].map((c,i)=>`<div class="tile" data-s="${s[i]||''}">${c}</div>`).join('')}</div>`;
+function showResult(){const n=G.row,k=G.outcome,s=getStats();
+  const head={win:'<h2 class="win">VICTORY!</h2>',lose:'<h2 class="lose">OUT OF MOVES</h2>',giveup:'<h2 class="lose">GIVEN UP</h2>'}[k];
+  const msg=k==='win'?MSG[n]:k==='lose'?'So close! The next word is yours.':'Every quest has a retreat. Ready again?';
+  openModal(`${head}<p>The word was</p><div class="word">${G.target}</div>
+  <div class="grid4"><div><b>${fmt(G.final)}</b><small>Time</small></div><div><b>${n}</b><small>Attempts</small></div><div><b>${s.s}🔥</b><small>Streak</small></div><div><b>${s.w}/${s.p}</b><small>Wins</small></div></div>
+  <p><b style="color:var(--tx);font-size:1.15rem">${msg}</b></p>
+  <div class="acts"><button class="btn pri" data-a="again">Play Again</button><button class="btn" data-a="share">Share</button><button class="btn" data-a="stats">Stats</button></div>`)}
+function showHelp(){openModal(`<h2>HOW TO PLAY</h2><p>Guess the hidden five-letter word in six attempts. Every guess must be a real word.</p>${ex('react',['correct'])}<p>Green: right letter, right spot.</p>${ex('plant',['','present'])}<p>Yellow: right letter, wrong spot.</p>${ex('ghost',['','','','','absent'])}<p>Grey: not in the word.</p><div class="acts"><button class="btn pri" data-a="close">Got it</button></div>`)}
+function showSettings(){openModal(`<h2>SETTINGS</h2><label class="sw">Hard mode<span style="color:var(--mut);font-size:.75rem;flex:1;padding:0 10px">Revealed hints must be reused</span><input type="checkbox" id="hm" ${hard?'checked':''} ${G.started&&G.row>0&&!G.over?'disabled':''}></label><p>${G.started&&G.row>0&&!G.over?'Hard mode can only change before your first guess.':''}</p><div class="acts"><button class="btn pri" data-a="close">Done</button></div>`);
+  $('#hm').onchange=e=>{hard=e.target.checked;store.set('wq-hard',hard);toast(hard?'Hard mode on':'Hard mode off')}}
+function showStats(){const s=getStats(),pct=s.p?Math.round(s.w/s.p*100):0,mx=Math.max(1,...s.d);
+  const cell=(v,l)=>`<div><b data-n="${v}">0</b><small>${l}</small></div>`;
+  openModal(`<h2>STATISTICS</h2><div class="grid4">${cell(s.p,'Played')}${cell(s.w,'Won')}${cell(s.l,'Lost')}${cell(pct,'Win %')}${cell(s.s,'Streak')}${cell(s.m,'Max')}<div><b>${s.best===null?'--':fmt(s.best)}</b><small>Fastest</small></div><div><b>${s.w?fmt(s.tot/s.w):'--'}</b><small>Average</small></div></div><p>Guess distribution</p>${s.d.map((v,i)=>`<div class="bar">${i+1}<span><i data-w="${Math.max(7,v/mx*100)}">${v}</i></span></div>`).join('')}<div class="acts"><button class="btn pri" data-a="close">Close</button></div>`);
+  document.querySelectorAll('[data-n]').forEach(e=>{const v=+e.dataset.n,t0=performance.now();(function f(t){const p=RM?1:Math.min(1,(t-t0)/800);e.textContent=Math.round(v*p);if(p<1)requestAnimationFrame(f)})(t0)});
+  setTimeout(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),50)}
+function share(){const k=G.outcome,lab={win:'Victory',lose:'Out of Moves',giveup:'Given Up'}[k];
+  const txt=`WORD QUEST\nResult: ${lab}\nAttempts: ${k==='win'?G.row:'X'}/6${hard?'*':''}\nTime: ${fmt(G.final)}\n\n`+G.rows.map(r=>r.map(s=>EMO[s]).join('')).join('\n');
+  const ok=()=>toast('Result copied to clipboard'),fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Copy failed')}a.remove()};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(ok,fb):fb()}
+function showStart(){openModal(`<div class="logo">WORD QUEST</div><p>Crack the hidden five-letter word in six moves before the clock runs away with you.</p>${ex('quest',['correct','present','absent','absent','absent'])}<p>Green is in place. Yellow is in the word, wrong spot. Grey is not in the word.</p><p>The timer starts when you press Start.</p><div class="acts"><button class="btn pri" data-a="start">Start Game</button><button class="btn" data-a="help">How to Play</button><button class="btn" data-a="settings">Settings</button></div>`)}
+function newGame(){G=fresh();clearInterval(timerId);resetHints2();buildBoard();buildKb();$('#vig').classList.remove('on');renderDash()}
+function startGame(){closeModal();G.started=true;G.t0=Date.now();G.status='In Progress';timerId=setInterval(renderTime,250);renderDash()}
+const playAgain=()=>{closeModal();newGame();startGame()};
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');if(ch){if(!ch.disabled){G.sel=+ch.dataset.c;renderHints()}return}
+  const kb=e.target.closest('.key');if(kb){kb.blur();const k=kb.dataset.k;k==='Enter'?submit():k==='Backspace'?backspace():typeLetter(k);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='theme'){const nt=document.documentElement.dataset.theme==='dark'?'light':'dark';document.startViewTransition&&!RM?document.startViewTransition(()=>setTheme(nt)):setTheme(nt)}
+  else if(a==='snd'){soundOn=!soundOn;store.set('wq-sound',soundOn);syncUI();SFX.ok()}
+  else if(a==='hint')useHint();else if(a==='start')startGame();else if(a==='help')showHelp();else if(a==='stats')showStats();else if(a==='settings')showSettings();
+  else if(a==='giveup'){if(canPlay())openModal(`<h2>GIVE UP?</h2><p>The word will be revealed and this game counts as a loss.</p><div class="acts"><button class="btn dng" data-a="giveyes">Give Up</button><button class="btn pri" data-a="close">Keep Playing</button></div>`)}
+  else if(a==='giveyes'){closeModal();finish('giveup')}else if(a==='again')playAgain();else if(a==='share')share();
+  else if(a==='close'){closeModal();if(!G.started)showStart();else if(G.over)showResult()}
+});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const open=!$('#modal').classList.contains('hid');
+  if(e.key==='Escape'&&open&&G.started){closeModal();return}
+  if(e.key==='Enter'){if(open)return;e.preventDefault();submit()}else if(e.key==='Backspace')backspace();else if(/^[a-zA-Z]$/.test(e.key))typeLetter(e.key.toLowerCase())});
+document.addEventListener('visibilitychange',renderTime);
+function confetti(){if(RM)return;const cv=$('#cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#00f0ff','#9b5cff','#ff2bd6','#00d98a','#ffd23f'];
+  const ps=Array.from({length:170},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*17,vy:-Math.random()*15-3,w:Math.random()*8+4,h:Math.random()*5+3,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*5|0]}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++f<230)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height)})()}
+newGame();showStart();
+</script>
+</body>
+</html>
